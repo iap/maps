@@ -5,7 +5,14 @@
   "type": "module",
   "license": "MIT",
   "main": "src/maps.js",
-  "exports": { ".": "./src/maps.js", "./geo": "./src/geo.js" },
-  "scripts": { "test": "node --test" },
-  "engines": { "node": ">=18" }
+  "exports": {
+    ".": "./src/maps.js",
+    "./geo": "./src/geo.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }

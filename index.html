@@ -1,33 +1,52 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>maps — reusable map demo</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<style>body{font-family:system-ui,sans-serif;margin:2rem} #map{height:70vh;border-radius:12px}</style>
-</head>
-<body>
-<h1>maps</h1>
-<p>Reusable map demo. Click the map to drop a pin and see its coordinates.</p>
-<div id="map" role="application" aria-label="Interactive map"></div>
-<p id="readout"></p>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script type="module">
-import { createMap } from "./src/maps.js";
-const app = createMap(document.getElementById("map"), {
-  zoom: 3,
-  markers: [
-    { lat: 51.5074, lng: -0.1278, title: "London" },
-    { lat: 40.7128, lng: -74.006, title: "New York" },
-    { lat: 35.6762, lng: 139.6503, title: "Tokyo" },
-  ],
-  onClick: ({ lat, lng }) => {
-    app.addMarker({ lat, lng, popup: `${lat.toFixed(4)}, ${lng.toFixed(4)}` });
-    document.getElementById("readout").textContent = `Added pin at ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-  },
-});
-app.fitToMarkers();
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>maps — reusable map demo</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+      }
+      #map {
+        height: 70vh;
+        border-radius: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>maps</h1>
+    <p>
+      Reusable map demo. Click the map to drop a pin and see its coordinates.
+    </p>
+    <div id="map" role="application" aria-label="Interactive map"></div>
+    <p id="readout"></p>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="module">
+      import { createMap } from "./src/maps.js";
+      const app = createMap(document.getElementById("map"), {
+        zoom: 3,
+        markers: [
+          { lat: 51.5074, lng: -0.1278, title: "London" },
+          { lat: 40.7128, lng: -74.006, title: "New York" },
+          { lat: 35.6762, lng: 139.6503, title: "Tokyo" },
+        ],
+        onClick: ({ lat, lng }) => {
+          app.addMarker({
+            lat,
+            lng,
+            popup: `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+          });
+          document.getElementById("readout").textContent =
+            `Added pin at ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+        },
+      });
+      app.fitToMarkers();
+    </script>
+  </body>
 </html>

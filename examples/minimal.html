@@ -1,15 +1,23 @@
 <!doctype html>
 <meta charset="utf-8" />
 <title>maps — minimal example</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<div id="map" style="height:60vh"></div>
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+<div id="map" style="height: 60vh"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module">
-import { createMap } from "../src/maps.js";
-// Point shapes accepted: [lat,lng], {lat,lng}, {latitude,longitude}, GeoJSON Point.
-const app = createMap(document.getElementById("map"), {
-  center: { lat: 48.8566, lng: 2.3522 }, zoom: 12,
-  markers: [{ lat: 48.8566, lng: 2.3522, popup: "Paris" }],
-});
-app.addGeoJSON({ type: "Feature", geometry: { type: "Point", coordinates: [2.3522, 48.8566] }, properties: {} });
+  import { createMap } from "../src/maps.js";
+  // Point shapes accepted: [lat,lng], {lat,lng}, {latitude,longitude}, GeoJSON Point.
+  const app = createMap(document.getElementById("map"), {
+    center: { lat: 48.8566, lng: 2.3522 },
+    zoom: 12,
+    markers: [{ lat: 48.8566, lng: 2.3522, popup: "Paris" }],
+  });
+  app.addGeoJSON({
+    type: "Feature",
+    geometry: { type: "Point", coordinates: [2.3522, 48.8566] },
+    properties: {},
+  });
 </script>
