@@ -1,0 +1,18 @@
+{
+  "name": "maps",
+  "version": "0.1.0",
+  "description": "Reusable, framework-agnostic map for web apps: pure geo helpers + a thin Leaflet wrapper. Zero build step.",
+  "type": "module",
+  "license": "MIT",
+  "main": "src/maps.js",
+  "exports": {
+    ".": "./src/maps.js",
+    "./geo": "./src/geo.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
