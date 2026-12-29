@@ -74,7 +74,10 @@
           lng: 2.3522,
           title: "Paris",
         });
-        assert(marker?._map === app.map, "addMarker returns an attached marker");
+        assert(
+          marker?._map === app.map,
+          "addMarker returns an attached marker",
+        );
         assert(
           container.querySelectorAll(".leaflet-marker-icon").length === 3,
           "added marker renders",

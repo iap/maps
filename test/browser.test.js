@@ -167,7 +167,9 @@ test(
       server.once("error", rejectPromise);
       server.listen(0, "127.0.0.1", resolvePromise);
     });
-    t.after(() => new Promise((resolvePromise) => server.close(resolvePromise)));
+    t.after(
+      () => new Promise((resolvePromise) => server.close(resolvePromise)),
+    );
     const { port } = server.address();
     const url = `http://127.0.0.1:${port}${fixturePath}`;
     const run = await runBrowser(browser, url);

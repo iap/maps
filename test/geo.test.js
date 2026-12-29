@@ -132,13 +132,19 @@ test("boundsOf returns null for no points and exact bounds for unsorted points",
       center: { lat: 2.5, lng: 5 },
     },
   );
-  assert.deepEqual(boundsOf([[-90, -180], [90, 180]]), {
-    minLat: -90,
-    maxLat: 90,
-    minLng: -180,
-    maxLng: 180,
-    center: { lat: 0, lng: 0 },
-  });
+  assert.deepEqual(
+    boundsOf([
+      [-90, -180],
+      [90, 180],
+    ]),
+    {
+      minLat: -90,
+      maxLat: 90,
+      minLng: -180,
+      maxLng: 180,
+      center: { lat: 0, lng: 0 },
+    },
+  );
 });
 
 test("boundsOf keeps a single point exact, does not wrap the antimeridian, and validates points", () => {
@@ -183,10 +189,7 @@ test("haversineKm matches golden distances", () => {
     111.19492664455873,
   );
   assertClose(
-    haversineKm(
-      { lat: 51.5074, lng: -0.1278 },
-      { lat: 40.7128, lng: -74.006 },
-    ),
+    haversineKm({ lat: 51.5074, lng: -0.1278 }, { lat: 40.7128, lng: -74.006 }),
     5570.222179737958,
   );
   assertClose(
@@ -197,10 +200,10 @@ test("haversineKm matches golden distances", () => {
     haversineKm({ lat: 90, lng: 0 }, { lat: -90, lng: 0 }),
     20015.086796020572,
   );
-  assert.throws(
-    () => haversineKm({ lat: 91, lng: 0 }, { lat: 0, lng: 0 }),
-    { name: "RangeError", message: "latitude out of range: 91" },
-  );
+  assert.throws(() => haversineKm({ lat: 91, lng: 0 }, { lat: 0, lng: 0 }), {
+    name: "RangeError",
+    message: "latitude out of range: 91",
+  });
 });
 
 test("fitZoom returns golden zoom levels and clamps spans and viewports", () => {
@@ -208,14 +211,8 @@ test("fitZoom returns golden zoom levels and clamps spans and viewports", () => 
   assert.equal(fitZoom(null), 2);
   assert.equal(fitZoom(null, { maxZoom: 10 }), 2);
   assert.equal(fitZoom(bounds), 5);
-  assert.equal(
-    fitZoom(bounds, { width: 800, height: 600, padding: 24 }),
-    5,
-  );
-  assert.equal(
-    fitZoom(bounds, { width: 0, height: 0, padding: 0 }),
-    0,
-  );
+  assert.equal(fitZoom(bounds, { width: 800, height: 600, padding: 24 }), 5);
+  assert.equal(fitZoom(bounds, { width: 0, height: 0, padding: 0 }), 0);
   assert.equal(fitZoom({ minLat: 0, maxLat: 0, minLng: 0, maxLng: 0 }), 18);
   assert.equal(
     fitZoom(
