@@ -64,6 +64,10 @@ Prefer opening a pull request as soon as you have something reviewable, even if 
 
 Please follow the existing code style in the project. If a linter or formatter is configured, make sure your code passes before submitting.
 
+## Development
+
+Run `npm ci` and `npm test` with Node.js 18+; the suite uses `node --test` and includes a Leaflet browser smoke test using the devDependency (Chrome or Edge; it skips when no browser is available). Run `cargo test --workspace` when changing the Rust core. Rust and the `wasm32-unknown-unknown` target are needed to rebuild the embedded geo core: run `npm run build:wasm` and commit the regenerated `src/wasm/geo_core.js` with the Rust change. Do not edit files under `src/wasm/` by hand.
+
 ## Questions?
 
 If you have any questions, feel free to open an issue and we'll be happy to help.

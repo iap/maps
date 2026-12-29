@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>maps browser smoke test</title>
+    <link rel="stylesheet" href="/node_modules/leaflet/dist/leaflet.css" />
+    <style>
+      body {
+        margin: 0;
+      }
+      #map,
+      #empty {
+        width: 640px;
+        height: 480px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <div id="empty"></div>
+    <pre id="result">RUNNING</pre>
+    <script src="/node_modules/leaflet/dist/leaflet.js"></script>
+    <script type="module">
+      const result = document.getElementById("result");
+      const tileUrl =
+        "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+      const checks = [];
+
+      function assert(condition, name) {
+        if (!condition) throw new Error(`assertion failed: ${name}`);
+        checks.push(name);
+      }
+
+      function fail(error) {
+        result.dataset.status = "fail";
+        result.textContent = JSON.stringify({
+          status: "fail",
+          checks,
+          error: error?.stack ?? String(error),
+        });
+      }
+
+      try {
+        const { createMap } = await import("/src/maps.js");
+        const container = document.getElementById("map");
+        let clicked = null;
+        const app = createMap(container, {
+          markers: [
+            { lat: 51.5074, lng: -0.1278, title: "London" },
+            { lat: 40.7128, lng: -74.006, title: "New York" },
+          ],
+          tileUrl,
+          onClick: ({ lat, lng }) => {
+            clicked = { lat, lng };
+            app.addMarker({ lat, lng, popup: "clicked" });
+          },
+        });
+
+        assert(
+          container.classList.contains("leaflet-container"),
+          "Leaflet initializes on the container",
+        );
+        assert(
+          Number.isFinite(app.map.getZoom()) && app.map.getZoom() > 0,
+          "initial map has a valid zoom",
+        );
+        assert(
+          container.querySelectorAll(".leaflet-marker-icon").length === 2,
+          "initial markers render",
+        );
+
+        const marker = app.addMarker({
+          lat: 48.8566,
+          lng: 2.3522,
+          title: "Paris",
+        });
+        assert(
+          marker?._map === app.map,
+          "addMarker returns an attached marker",
+        );
+        assert(
+          container.querySelectorAll(".leaflet-marker-icon").length === 3,
+          "added marker renders",
+        );
+
+        assert(
+          app.fitToMarkers() === true,
+          "fitToMarkers returns true when markers exist",
+        );
+
+        app.setView({ lat: -33.8688, lng: 151.2093 }, 9);
+        const center = app.map.getCenter();
+        assert(
+          Math.abs(center.lat + 33.8688) < 1e-3 &&
+            Math.abs(center.lng - 151.2093) < 1e-3 &&
+            app.map.getZoom() === 9,
+          "setView updates center and zoom",
+        );
+
+        const geojsonLayer = app.addGeoJSON({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [139.6503, 35.6762] },
+          properties: {},
+        });
+        assert(
+          geojsonLayer?._map === app.map,
+          "addGeoJSON attaches a layer to the map",
+        );
+
+        app.map.fire("click", { latlng: window.L.latLng(10, 20) });
+        assert(
+          clicked?.lat === 10 && clicked?.lng === 20,
+          "onClick receives {lat, lng}",
+        );
+
+        app.destroy();
+        assert(
+          container.querySelector(".leaflet-pane") === null &&
+            container.querySelector(".leaflet-control-container") === null,
+          "destroy removes Leaflet panes and controls",
+        );
+
+        const remounted = createMap(container, { markers: [], tileUrl });
+        assert(
+          remounted.map.getContainer() === container,
+          "container can be reused after destroy",
+        );
+        remounted.destroy();
+
+        const empty = document.getElementById("empty");
+        const emptyApp = createMap(empty, { markers: [], tileUrl });
+        assert(
+          emptyApp.fitToMarkers() === false,
+          "fitToMarkers returns false without markers",
+        );
+        emptyApp.destroy();
+
+        const savedL = window.L;
+        window.L = undefined;
+        let missingLeafletError = null;
+        try {
+          createMap(empty, { tileUrl });
+        } catch (error) {
+          missingLeafletError = error;
+        }
+        window.L = savedL;
+        assert(
+          missingLeafletError instanceof Error &&
+            /Leaflet not found/.test(missingLeafletError.message),
+          "createMap reports a missing Leaflet global",
+        );
+
+        let missingElementError = null;
+        try {
+          createMap(null);
+        } catch (error) {
+          missingElementError = error;
+        }
+        assert(
+          missingElementError instanceof TypeError &&
+            /DOM element/.test(missingElementError.message),
+          "createMap rejects a missing container",
+        );
+
+        result.dataset.status = "pass";
+        result.textContent = JSON.stringify({ status: "pass", checks });
+      } catch (error) {
+        fail(error);
+      }
+    </script>
+  </body>
+</html>

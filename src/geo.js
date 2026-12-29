@@ -1,3 +1,5 @@
+import { core } from "./wasm/geo_core.js";
+
 // Pure geo helpers: no DOM, no Leaflet. Testable in Node.
 export const DEFAULT_TILE_URL =
   "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -20,9 +22,13 @@ export function toLatLng(p) {
 
 export function validate(point) {
   const { lat, lng } = toLatLng(point);
-  if (!Number.isFinite(lat) || lat < -90 || lat > 90)
+  const error =
+    typeof lat === "number" && typeof lng === "number"
+      ? core.geo_point_error(lat, lng)
+      : 0;
+  if (error === 1 || !Number.isFinite(lat) || lat < -90 || lat > 90)
     throw new RangeError(`latitude out of range: ${lat}`);
-  if (!Number.isFinite(lng) || lng < -180 || lng > 180)
+  if (error === 2 || !Number.isFinite(lng) || lng < -180 || lng > 180)
     throw new RangeError(`longitude out of range: ${lng}`);
   return { lat, lng };
 }
@@ -41,40 +47,46 @@ export function normalizeMarkers(markers = []) {
 
 export function boundsOf(points) {
   const pts = points.map(validate);
-  if (!pts.length) return null;
-  let [minLat, maxLat, minLng, maxLng] = [
-    Infinity,
-    -Infinity,
-    Infinity,
-    -Infinity,
-  ];
-  for (const { lat, lng } of pts) {
-    minLat = Math.min(minLat, lat);
-    maxLat = Math.max(maxLat, lat);
-    minLng = Math.min(minLng, lng);
-    maxLng = Math.max(maxLng, lng);
+  const len = pts.length;
+  if (!len) return null;
+  const latsPtr = core.alloc_f64(len);
+  const lngsPtr = core.alloc_f64(len);
+  const outPtr = core.alloc_f64(6);
+  if (!latsPtr || !lngsPtr || !outPtr) {
+    core.dealloc_f64(latsPtr, len);
+    core.dealloc_f64(lngsPtr, len);
+    core.dealloc_f64(outPtr, 6);
+    throw new RangeError("unable to allocate geo bounds buffer");
+  }
+  let values;
+  try {
+    const lats = new Float64Array(core.memory.buffer, latsPtr, len);
+    const lngs = new Float64Array(core.memory.buffer, lngsPtr, len);
+    for (let i = 0; i < len; i++) {
+      lats[i] = pts[i].lat;
+      lngs[i] = pts[i].lng;
+    }
+    if (core.geo_bounds(latsPtr, lngsPtr, len, outPtr) !== 1)
+      throw new RangeError("invalid bounds input");
+    values = Array.from(new Float64Array(core.memory.buffer, outPtr, 6));
+  } finally {
+    core.dealloc_f64(latsPtr, len);
+    core.dealloc_f64(lngsPtr, len);
+    core.dealloc_f64(outPtr, 6);
   }
   return {
-    minLat,
-    maxLat,
-    minLng,
-    maxLng,
-    center: { lat: (minLat + maxLat) / 2, lng: (minLng + maxLng) / 2 },
+    minLat: values[0],
+    maxLat: values[1],
+    minLng: values[2],
+    maxLng: values[3],
+    center: { lat: values[4], lng: values[5] },
   };
 }
 
 export function haversineKm(a, b) {
   const p = validate(a),
-    q = validate(b),
-    R = 6371;
-  const dLat = ((q.lat - p.lat) * Math.PI) / 180,
-    dLng = ((q.lng - p.lng) * Math.PI) / 180;
-  const s =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos((p.lat * Math.PI) / 180) *
-      Math.cos((q.lat * Math.PI) / 180) *
-      Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(s));
+    q = validate(b);
+  return core.geo_haversine_km(p.lat, p.lng, q.lat, q.lng);
 }
 
 /** Slippy-map zoom that fits bounds in a w*h viewport (256px tiles, Web-Mercator approx). */
@@ -83,11 +95,14 @@ export function fitZoom(
   { width = 800, height = 600, maxZoom = 18, padding = 24 } = {},
 ) {
   if (!bounds) return 2;
-  const spanLat = Math.max(bounds.maxLat - bounds.minLat, 1e-9);
-  const spanLng = Math.max(bounds.maxLng - bounds.minLng, 1e-9);
-  const w = Math.max(width - padding * 2, 1),
-    h = Math.max(height - padding * 2, 1);
-  const zx = Math.log2((w * 360) / (256 * spanLng));
-  const zy = Math.log2((h * 360) / (256 * spanLat));
-  return Math.min(maxZoom, Math.max(0, Math.floor(Math.min(zx, zy))));
+  return core.geo_fit_zoom(
+    bounds.minLat,
+    bounds.maxLat,
+    bounds.minLng,
+    bounds.maxLng,
+    width,
+    height,
+    maxZoom,
+    padding,
+  );
 }

@@ -31,6 +31,7 @@ __pycache__/
 venv/
 
 # Build artifacts
+/target/
 *.log
 *.tgz
 *.zip
