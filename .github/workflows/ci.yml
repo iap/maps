@@ -29,6 +29,17 @@ jobs:
         run: npm test
         if: hashFiles('package.json') != ''
 
+      - name: Run Rust core tests
+        run: cargo test --workspace
+        if: hashFiles('Cargo.toml') != ''
+
+      - name: Check embedded WASM is current
+        if: hashFiles('package.json') != ''
+        run: |
+          rustup target add wasm32-unknown-unknown
+          npm run build:wasm
+          test -z "$(git status --porcelain -- src/wasm/geo_core.js)"
+
   lint-workflows:
     runs-on: ubuntu-latest
 

@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repository.
 
 ## Project Overview
 
-Reusable, framework-agnostic maps for web apps: pure geo helpers in `src/geo.js` (no DOM/Leaflet, Node-tested) and a thin Leaflet wrapper in `src/maps.js` (`createMap`). Zero build step; Leaflet is loaded by the page (CDN or bundler) or injected via `{ L }`. Demo: `index.html`; minimal page: `examples/minimal.html`. Run `npm test` (`node --test`, no dependencies) before claiming work complete. Keep `src/geo.js` dependency-free; popup strings are trusted HTML (Leaflet behaviour) — do not pass untrusted content.
+Reusable, framework-agnostic maps for web apps: pure geo helpers in `src/geo.js` (no DOM/Leaflet, Node-tested) backed by a synchronous embedded Rust/WASM core (`crates/geo-core` → `src/wasm/geo_core.js`), and a thin Leaflet wrapper in `src/maps.js` (`createMap`). No build step for consumers; Leaflet is loaded by the page (CDN or bundler) or injected via `{ L }`. Demo: `index.html`; minimal page: `examples/minimal.html`. Run `npm ci` and `npm test` (`node --test`, covering geo plus a Leaflet browser smoke test that skips when Chrome/Edge is unavailable) before claiming work complete, and run `cargo test --workspace` when changing the Rust core. Keep `src/geo.js` free of external dependencies; do not edit `src/wasm/geo_core.js` by hand — rebuild it with `npm run build:wasm` (requires Rust and the `wasm32-unknown-unknown` target). Popup strings are trusted HTML (Leaflet behaviour) — do not pass untrusted content.
 
 ## Guidelines
 

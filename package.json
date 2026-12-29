@@ -1,7 +1,7 @@
 {
   "name": "maps",
   "version": "0.1.0",
-  "description": "Reusable, framework-agnostic map for web apps: pure geo helpers + a thin Leaflet wrapper. Zero build step.",
+  "description": "Reusable, framework-agnostic map for web apps: a Rust/WASM geo core, pure geo helpers, and a thin Leaflet wrapper. Zero build step for consumers.",
   "type": "module",
   "license": "MIT",
   "main": "src/maps.js",
@@ -10,9 +10,14 @@
     "./geo": "./src/geo.js"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "test:browser": "node --test test/browser.test.js",
+    "build:wasm": "cargo build --release --target wasm32-unknown-unknown -p maps-geo-core && node tools/embed-wasm.mjs"
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "leaflet": "1.9.4"
   }
 }
